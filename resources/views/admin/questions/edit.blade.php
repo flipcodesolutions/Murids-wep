@@ -16,7 +16,7 @@
             </div>
 
             <div class="card-body-custom">
-                <form id="questionForm" novalidate>
+                <form id="questionForm" novalidate enctype="multipart/form-data">
                     <div class="row g-4">
 
                         <div class="col-md-6">
@@ -38,6 +38,18 @@
                                 <option value="0" {{ !$question->is_default ? 'selected' : '' }}>No</option>
                                 <option value="1" {{ $question->is_default ? 'selected' : '' }}>Yes</option>
                             </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="image" class="form-label-custom">Image <span class="text-muted small">(Optional)</span></label>
+                            <input type="file" class="form-control form-control-custom" id="image" name="image" accept="image/*">
+                            <div class="invalid-feedback">Please upload a valid image file.</div>
+                            @if ($question->image)
+                                <div class="mt-2">
+                                    <img src="{{ asset('images/' . ltrim($question->image, '/')) }}" alt="Question Image" class="rounded border" style="max-height: 80px; max-width: 120px; object-fit: cover;">
+                                    <small class="d-block text-muted mt-1">Current image</small>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="col-12">

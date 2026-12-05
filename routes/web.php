@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AnswersController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\OnboardingStepController;
 use App\Http\Controllers\Admin\QuestionsController;
+use App\Http\Controllers\Admin\QuotesController;
 use App\Http\Controllers\Admin\ReligionController;
 use App\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,14 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/questions/{question}/update', [QuestionsController::class, 'update'])->name('questions.update');
     Route::post('/questions/{question}/toggle-default', [QuestionsController::class, 'toggleDefault'])->name('questions.toggle-default');
     Route::delete('/questions/{question}', [QuestionsController::class, 'destroy'])->name('questions.destroy');
+
+    Route::get('/quotes/index', [QuotesController::class, 'index'])->name('quotes.index');
+    Route::get('/quotes/create', [QuotesController::class, 'create'])->name('quotes.create');
+    Route::get('/quotes/data', [QuotesController::class, 'fetch'])->name('quotes.fetch');
+    Route::post('/quotes/store', [QuotesController::class, 'store'])->name('quotes.store');
+    Route::get('/quotes/{quote}/edit', [QuotesController::class, 'edit'])->name('quotes.edit');
+    Route::post('/quotes/{quote}/update', [QuotesController::class, 'update'])->name('quotes.update');
+    Route::delete('/quotes/{quote}', [QuotesController::class, 'destroy'])->name('quotes.destroy');
 
     Route::get('/onboarding-steps/index', [OnboardingStepController::class, 'index'])->name('onboarding-steps.index');
     Route::get('/onboarding-steps/create', [OnboardingStepController::class, 'create'])->name('onboarding-steps.create');

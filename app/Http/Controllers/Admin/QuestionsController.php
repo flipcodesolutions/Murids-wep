@@ -60,9 +60,21 @@ class QuestionsController extends Controller
         $validated = $request->validate([
             'question' => 'required|string|max:255|unique:questions,question',
             'religion_id' => 'required|exists:religions,id',
+            'image' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
             'is_default' => 'nullable|in:0,1',
             'status' => 'nullable|in:0,1',
         ]);
+
+        if ($request->hasFile('image')) {
+            $file = $request->file('image');
+            $filename = time() . '_' . \Illuminate\Support\Str::random(10) . '.' . $file->getClientOriginalExtension();
+            $targetDir = public_path('images/questions');
+            if (!file_exists($targetDir)) {
+                @mkdir($targetDir, 0755, true);
+            }
+            $file->move($targetDir, $filename);
+            $validated['image'] = 'questions/' . $filename;
+        }
 
         $validated['is_default'] = $request->boolean('is_default', false);
         $validated['status'] = $request->boolean('status', true);
@@ -80,9 +92,23 @@ class QuestionsController extends Controller
         $validated = $request->validate([
             'question' => 'required|string|max:255|unique:questions,question,'.$question->id,
             'religion_id' => 'required|exists:religions,id',
+            'image' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
             'is_default' => 'nullable|in:0,1',
             'status' => 'nullable|in:0,1',
         ]);
+
+        if ($request->hasFile('image')) {
+            $this->deleteImage($question->image);
+
+            $file = $request->file('image');
+            $filename = time() . '_' . \Illuminate\Support\Str::random(10) . '.' . $file->getClientOriginalExtension();
+            $targetDir = public_path('images/questions');
+            if (!file_exists($targetDir)) {
+                @mkdir($targetDir, 0755, true);
+            }
+            $file->move($targetDir, $filename);
+            $validated['image'] = 'questions/' . $filename;
+        }
 
         $validated['is_default'] = $request->boolean('is_default', false);
         $validated['status'] = $request->boolean('status', true);
@@ -112,11 +138,22 @@ class QuestionsController extends Controller
 
     public function destroy(Question $question): JsonResponse
     {
+        $this->deleteImage($question->image);
         $question->delete();
 
         return response()->json([
             'success' => true,
             'message' => 'Question deleted successfully.',
         ]);
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if (!$path) return;
+
+        $fullPath = public_path('images/' . ltrim($path, '/'));
+        if (file_exists($fullPath) && is_file($fullPath)) {
+            @unlink($fullPath);
+        }
     }
 }

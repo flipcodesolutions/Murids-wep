@@ -6,7 +6,7 @@
         <div class="content-card">
 
             <div class="card-header-custom">
-                <h3 class="card-header-title">Add Question</h3>
+                <h3 class="card-header-title">Reminder Messages</h3>
 
                 <div class="card-header-actions">
                     <a href="{{ route('questions.index') }}" class="btn btn-sm btn-accent">
@@ -16,7 +16,7 @@
             </div>
 
             <div class="card-body-custom">
-                <form id="questionForm" novalidate>
+                <form id="questionForm" novalidate enctype="multipart/form-data">
                     <div class="row g-4">
 
                         <div class="col-md-6">
@@ -36,6 +36,12 @@
                                 <option value="0" selected>No</option>
                                 <option value="1">Yes</option>
                             </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="image" class="form-label-custom">Image <span class="text-muted small">(Optional)</span></label>
+                            <input type="file" class="form-control form-control-custom" id="image" name="image" accept="image/*">
+                            <div class="invalid-feedback">Please upload a valid image file.</div>
                         </div>
 
                         <div class="col-12">

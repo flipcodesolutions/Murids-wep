@@ -5,11 +5,11 @@
     <div class="page-content">
         <div class="content-card">
             <div class="card-header-custom">
-                <h3 class="card-header-title">Questions</h3>
+                <h3 class="card-header-title">Reminder Messages</h3>
 
                 <div class="card-header-actions">
                     <a href="{{ route('questions.create') }}" class="btn btn-sm btn-accent">
-                        <i class="bi bi-plus me-1"></i> Add Question
+                        <i class="bi bi-plus me-1"></i> Reminder Messages
                     </a>
                 </div>
             </div>
@@ -49,6 +49,7 @@
                         <thead>
                             <tr>
                                 <th>#</th>
+                                <th>Image</th>
                                 <th>Religion</th>
                                 <th>Default</th>
                                 <th>Question</th>
@@ -59,7 +60,7 @@
                         </thead>
                         <tbody id="questionTableBody">
                             <tr id="loadingRow">
-                                <td colspan="7" class="text-center py-4 text-muted">Loading questions...</td>
+                                <td colspan="8" class="text-center py-4 text-muted">Loading questions...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -84,6 +85,8 @@
             const destroyUrl = @json(url('/questions'));
             const editUrl = @json(url('/questions'));
             const religionsUrl = @json(route('religions.fetch'));
+            const noImageUrl = @json(asset('images/no-image.png'));
+            const imagesBaseUrl = @json(asset('images'));
 
             const tableBody = document.getElementById('questionTableBody');
             const table = document.getElementById('dataTable');
@@ -183,13 +186,18 @@
 
             function renderRows(questions, page = 1, perPage = 10) {
                 if (!questions.length) {
-                    tableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No questions found.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No questions found.</td></tr>';
                     return;
                 }
 
                 tableBody.innerHTML = questions.map((item, index) => `
                     <tr data-id="${item.id}">
                         <td>${((page - 1) * perPage) + index + 1}</td>
+                        <td>
+                            ${item.image
+                                ? `<img src="${imagesBaseUrl}/${escapeHtml(item.image.replace(/^\/+/, ''))}" alt="Question" width="40" height="40" style="object-fit:cover; border-radius:6px;" onerror="this.onerror=null;this.src='${noImageUrl}'">`
+                                : '<span class="text-muted">-</span>'}
+                        </td>
                         <td>${escapeHtml(item.religion?.name || '-')}</td>
                         <td>
                             <div class="form-check form-switch d-inline-flex align-items-center gap-2 mb-0">
@@ -234,7 +242,7 @@
 
             function loadQuestions(page = 1) {
                 currentPage = page;
-                tableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Loading questions...</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Loading questions...</td></tr>';
 
                 fetch(buildFetchUrl(page), {
                     method: 'GET',
@@ -253,7 +261,7 @@
                     renderPagination(result, 'paginationWrapper', 'tableInfo', page => loadQuestions(page));
                 })
                 .catch(error => {
-                    tableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Failed to load questions.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger">Failed to load questions.</td></tr>';
                     renderPagination({}, 'paginationWrapper', 'tableInfo');
                     showToast('Could not load questions.', 'error');
                     console.error(error);

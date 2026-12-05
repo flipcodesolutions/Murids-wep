@@ -12,6 +12,7 @@ class Question extends Model
         'religion_id',
         'time_slot_id',
         'question',
+        'image',
         'is_default',
         'status',
     ];

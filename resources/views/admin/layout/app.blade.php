@@ -46,7 +46,11 @@
                 </a>
 
                 <a href="{{ route('questions.index') }}" class="nav-link {{ request()->routeIs('questions.*') ? 'active' : '' }}">
-                    <i class="bi bi-patch-question"></i> Questions
+                    <i class="bi bi-patch-question"></i> Reminder Messages
+                </a>
+
+                <a href="{{ route('quotes.index') }}" class="nav-link {{ request()->routeIs('quotes.*') ? 'active' : '' }}">
+                    <i class="bi bi-quote"></i> Quotes
                 </a>
 
                 <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
