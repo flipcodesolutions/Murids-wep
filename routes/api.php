@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingStepController;
+use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ReligionController;
 use App\Http\Controllers\Api\UsersController;
 use Illuminate\Support\Facades\Route;
@@ -19,4 +20,18 @@ Route::delete('/users/{id}', [UsersController::class, 'destroy']);
 
 Route::get('/religions', [ReligionController::class, 'index']);
 Route::get('/onboarding-steps', [OnboardingStepController::class, 'index']);
+Route::middleware('auth:sanctum')->get('/quotes', [QuoteController::class, 'index']);
 Route::post('/notifications/test', [NotificationController::class, 'sendTestNotification']);
+Route::get('/cron/send-notifications', function (\Illuminate\Http\Request $request) {
+    $secret = env('CRON_SECRET', 'murids_cron_2026');
+    if ($request->query('key') !== $secret) {
+        return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+    }
+
+    \Illuminate\Support\Facades\Artisan::call('notifications:send-scheduled');
+
+    return response()->json([
+        'success' => true,
+        'output' => trim(\Illuminate\Support\Facades\Artisan::output()),
+    ]);
+});

@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\OnboardingStepController;
 use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\QuotesController;
+use App\Http\Controllers\Admin\SchedulerNotificationController;
 use App\Http\Controllers\Admin\ReligionController;
 use App\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,15 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/quotes/{quote}/edit', [QuotesController::class, 'edit'])->name('quotes.edit');
     Route::post('/quotes/{quote}/update', [QuotesController::class, 'update'])->name('quotes.update');
     Route::delete('/quotes/{quote}', [QuotesController::class, 'destroy'])->name('quotes.destroy');
+
+    Route::get('/scheduler-notifications/index', [SchedulerNotificationController::class, 'index'])->name('scheduler-notifications.index');
+    Route::get('/scheduler-notifications/create', [SchedulerNotificationController::class, 'create'])->name('scheduler-notifications.create');
+    Route::get('/scheduler-notifications/data', [SchedulerNotificationController::class, 'fetch'])->name('scheduler-notifications.fetch');
+    Route::get('/scheduler-notifications/questions-by-date', [SchedulerNotificationController::class, 'questionsByDate'])->name('scheduler-notifications.questions-by-date');
+    Route::post('/scheduler-notifications/store', [SchedulerNotificationController::class, 'store'])->name('scheduler-notifications.store');
+    Route::get('/scheduler-notifications/{schedulerNotification}/edit', [SchedulerNotificationController::class, 'edit'])->name('scheduler-notifications.edit');
+    Route::post('/scheduler-notifications/{schedulerNotification}/update', [SchedulerNotificationController::class, 'update'])->name('scheduler-notifications.update');
+    Route::delete('/scheduler-notifications/{schedulerNotification}', [SchedulerNotificationController::class, 'destroy'])->name('scheduler-notifications.destroy');
 
     Route::get('/onboarding-steps/index', [OnboardingStepController::class, 'index'])->name('onboarding-steps.index');
     Route::get('/onboarding-steps/create', [OnboardingStepController::class, 'create'])->name('onboarding-steps.create');

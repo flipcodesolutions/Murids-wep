@@ -53,6 +53,10 @@
                     <i class="bi bi-quote"></i> Quotes
                 </a>
 
+                <a href="{{ route('scheduler-notifications.index') }}" class="nav-link {{ request()->routeIs('scheduler-notifications.*') ? 'active' : '' }}">
+                    <i class="bi bi-calendar-check"></i> Scheduler Notification
+                </a>
+
                 <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
                     <i class="bi bi-people"></i> Users
                 </a>
