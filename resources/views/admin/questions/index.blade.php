@@ -24,9 +24,11 @@
                     </div>
 
                     <div class="col-md-4">
-                        <label for="timeSlotFilter" class="form-label">Time Slot</label>
-                        <select id="timeSlotFilter" class="form-select form-select-md">
-                            <option value="">All Time Slots</option>
+                        <label for="defaultFilter" class="form-label">Default</label>
+                        <select id="defaultFilter" class="form-select form-select-md">
+                            <option value="">All</option>
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
                         </select>
                     </div>
 
@@ -48,7 +50,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Religion</th>
-                                <th>Time Slot</th>
+                                <th>Default</th>
                                 <th>Question</th>
                                 <th>Status</th>
                                 <th>Created</th>
@@ -86,7 +88,7 @@
             const tableBody = document.getElementById('questionTableBody');
             const table = document.getElementById('dataTable');
             const religionFilter = document.getElementById('religionFilter');
-            const timeSlotFilter = document.getElementById('timeSlotFilter');
+            const defaultFilter = document.getElementById('defaultFilter');
             const statusFilter = document.getElementById('statusFilter');
 
             let currentPage = 1;
@@ -169,8 +171,8 @@
                 if (religionFilter && religionFilter.value) {
                     url.searchParams.set('religion_id', religionFilter.value);
                 }
-                if (timeSlotFilter && timeSlotFilter.value) {
-                    url.searchParams.set('time_slot_id', timeSlotFilter.value);
+                if (defaultFilter && defaultFilter.value !== '') {
+                    url.searchParams.set('is_default', defaultFilter.value);
                 }
                 if (statusFilter && statusFilter.value !== '') {
                     url.searchParams.set('status', statusFilter.value);
@@ -189,7 +191,16 @@
                     <tr data-id="${item.id}">
                         <td>${((page - 1) * perPage) + index + 1}</td>
                         <td>${escapeHtml(item.religion?.name || '-')}</td>
-                        <td>${escapeHtml(item.time_slot?.name || item.time_slot?.title || ('Time Slot #' + item.time_slot_id))}</td>
+                        <td>
+                            <div class="form-check form-switch d-inline-flex align-items-center gap-2 mb-0">
+                                <input class="form-check-input toggle-default-switch" type="checkbox" role="switch"
+                                    id="defaultSwitch_${item.id}" data-id="${item.id}" ${item.is_default ? 'checked' : ''}
+                                    style="cursor: pointer;">
+                                <label class="form-check-label small fw-semibold ${item.is_default ? 'text-success' : 'text-muted'}" for="defaultSwitch_${item.id}" style="cursor: pointer;">
+                                    ${item.is_default ? 'Yes' : 'No'}
+                                </label>
+                            </div>
+                        </td>
                         <td>${escapeHtml(truncateText(item.question, 80))}</td>
                         <td>${getStatusBadge(item.status)}</td>
                         <td>${formatDate(item.created_at)}</td>
@@ -205,6 +216,12 @@
                         </td>
                     </tr>
                 `).join('');
+
+                tableBody.querySelectorAll('.toggle-default-switch').forEach(toggle => {
+                    toggle.addEventListener('change', function() {
+                        toggleDefault(this.dataset.id, this);
+                    });
+                });
 
                 tableBody.querySelectorAll('.btn-action.delete').forEach(btn => {
                     btn.addEventListener('click', function() {
@@ -284,8 +301,47 @@
                 });
             }
 
+            function toggleDefault(id, checkbox) {
+                const newValue = checkbox.checked ? 1 : 0;
+                const label = checkbox.nextElementSibling;
+                checkbox.disabled = true;
+
+                fetch(`${destroyUrl}/${id}/toggle-default`, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': getCsrfToken(),
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: JSON.stringify({ is_default: newValue }),
+                    })
+                    .then(async response => {
+                        const data = await response.json();
+                        if (!response.ok) throw data;
+                        return data;
+                    })
+                    .then(result => {
+                        const isDefault = !!result.is_default;
+                        checkbox.checked = isDefault;
+                        if (label) {
+                            label.textContent = isDefault ? 'Yes' : 'No';
+                            label.className = `form-check-label small fw-semibold ${isDefault ? 'text-success' : 'text-muted'}`;
+                        }
+                        showToast(result.message || 'Default status updated successfully.', 'success');
+                    })
+                    .catch(error => {
+                        checkbox.checked = !checkbox.checked;
+                        const message = error?.message || 'Failed to update default status.';
+                        showToast(message, 'error');
+                    })
+                    .finally(() => {
+                        checkbox.disabled = false;
+                    });
+            }
+
             if (religionFilter) religionFilter.addEventListener('change', () => loadQuestions(1));
-            if (timeSlotFilter) timeSlotFilter.addEventListener('change', () => loadQuestions(1));
+            if (defaultFilter) defaultFilter.addEventListener('change', () => loadQuestions(1));
             if (statusFilter) statusFilter.addEventListener('change', () => loadQuestions(1));
 
             populateReligionsFilter();

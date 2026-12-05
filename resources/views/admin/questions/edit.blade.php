@@ -33,16 +33,11 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label for="time_slot_id" class="form-label-custom">Time Slot <span class="text-danger">*</span></label>
-                            <select class="form-select form-control-custom" id="time_slot_id" name="time_slot_id" required>
-                                <option value="">Select Time Slot</option>
-                                @foreach ($timeSlots as $timeSlot)
-                                    <option value="{{ $timeSlot->id }}" {{ $question->time_slot_id == $timeSlot->id ? 'selected' : '' }}>
-                                        {{ $timeSlot->name ?? ($timeSlot->title ?? 'Time Slot #' . $timeSlot->id) }}
-                                    </option>
-                                @endforeach
+                            <label for="is_default" class="form-label-custom">Default</label>
+                            <select class="form-select form-control-custom" id="is_default" name="is_default">
+                                <option value="0" {{ !$question->is_default ? 'selected' : '' }}>No</option>
+                                <option value="1" {{ $question->is_default ? 'selected' : '' }}>Yes</option>
                             </select>
-                            <div class="invalid-feedback">Please select a time slot.</div>
                         </div>
 
                         <div class="col-12">
@@ -113,7 +108,6 @@
                     '<span class="spinner-border spinner-border-sm me-1 text-white" style="color: white;"></span> <span class="text-white">Updating...</span>';
 
                 const formData = new FormData(form);
-                formData.append('_method', 'PUT');
 
                 if (!formData.has('status')) {
                     formData.append('status', '0');

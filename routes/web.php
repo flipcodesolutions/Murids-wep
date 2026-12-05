@@ -35,6 +35,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::post('/questions/store', [QuestionsController::class, 'store'])->name('questions.store');
     Route::get('/questions/{question}/edit', [QuestionsController::class, 'edit'])->name('questions.edit');
     Route::post('/questions/{question}/update', [QuestionsController::class, 'update'])->name('questions.update');
+    Route::post('/questions/{question}/toggle-default', [QuestionsController::class, 'toggleDefault'])->name('questions.toggle-default');
     Route::delete('/questions/{question}', [QuestionsController::class, 'destroy'])->name('questions.destroy');
 
     Route::get('/onboarding-steps/index', [OnboardingStepController::class, 'index'])->name('onboarding-steps.index');

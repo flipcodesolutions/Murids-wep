@@ -12,12 +12,14 @@ class Question extends Model
         'religion_id',
         'time_slot_id',
         'question',
+        'is_default',
         'status',
     ];
 
     protected function casts(): array
     {
         return [
+            'is_default' => 'boolean',
             'status' => 'boolean',
         ];
     }
