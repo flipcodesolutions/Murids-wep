@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\OnboardingStepController;
 use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\QuotesController;
 use App\Http\Controllers\Admin\SchedulerNotificationController;
+use App\Http\Controllers\Admin\TodayFocusController;
 use App\Http\Controllers\Admin\ReligionController;
 use App\Http\Controllers\Admin\UsersController;
 use Illuminate\Support\Facades\Route;
@@ -56,6 +57,14 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/scheduler-notifications/{schedulerNotification}/edit', [SchedulerNotificationController::class, 'edit'])->name('scheduler-notifications.edit');
     Route::post('/scheduler-notifications/{schedulerNotification}/update', [SchedulerNotificationController::class, 'update'])->name('scheduler-notifications.update');
     Route::delete('/scheduler-notifications/{schedulerNotification}', [SchedulerNotificationController::class, 'destroy'])->name('scheduler-notifications.destroy');
+
+    Route::get('/today-focus/index', [TodayFocusController::class, 'index'])->name('today-focus.index');
+    Route::get('/today-focus/create', [TodayFocusController::class, 'create'])->name('today-focus.create');
+    Route::get('/today-focus/data', [TodayFocusController::class, 'fetch'])->name('today-focus.fetch');
+    Route::post('/today-focus/store', [TodayFocusController::class, 'store'])->name('today-focus.store');
+    Route::get('/today-focus/{todayFocus}/edit', [TodayFocusController::class, 'edit'])->name('today-focus.edit');
+    Route::post('/today-focus/{todayFocus}/update', [TodayFocusController::class, 'update'])->name('today-focus.update');
+    Route::delete('/today-focus/{todayFocus}', [TodayFocusController::class, 'destroy'])->name('today-focus.destroy');
 
     Route::get('/onboarding-steps/index', [OnboardingStepController::class, 'index'])->name('onboarding-steps.index');
     Route::get('/onboarding-steps/create', [OnboardingStepController::class, 'create'])->name('onboarding-steps.create');

@@ -10,7 +10,15 @@ class Quote extends Model
     protected $fillable = [
         'religion_id',
         'quote',
+        'quote_date',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'quote_date' => 'date:Y-m-d',
+        ];
+    }
 
     public function religion(): BelongsTo
     {

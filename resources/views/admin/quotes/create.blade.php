@@ -17,7 +17,7 @@
             <div class="card-body-custom">
                 <form id="quoteForm" novalidate>
                     <div class="row g-4">
-                        <div class="col-12">
+                        <div class="col-md-6">
                             <label for="religion_id" class="form-label-custom">Religion <span class="text-danger">*</span></label>
                             <select class="form-select form-control-custom" id="religion_id" name="religion_id" required>
                                 <option value="">Select Religion</option>
@@ -26,6 +26,11 @@
                                 @endforeach
                             </select>
                             <div class="invalid-feedback">Please select a religion.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="quote_date" class="form-label-custom">Date</label>
+                            <input type="date" class="form-control form-control-custom" id="quote_date" name="quote_date">
                         </div>
 
                         <div class="col-12">

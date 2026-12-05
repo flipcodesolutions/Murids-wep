@@ -690,8 +690,8 @@ class UsersController extends Controller
         ];
 
         return [
-            'reminder_count' => 'required_without:profile.reminder_count|integer|min:0',
-            'profile.reminder_count' => 'required_without:reminder_count|integer|min:0',
+            'reminder_count' => 'nullable|integer|min:0',
+            'profile.reminder_count' => 'nullable|integer|min:0',
             'date_of_birth' => $dobRule,
             'profile.date_of_birth' => $dobRule,
         ];

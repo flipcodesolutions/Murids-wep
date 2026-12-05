@@ -53,6 +53,10 @@
                     <i class="bi bi-quote"></i> Quotes
                 </a>
 
+                <a href="{{ route('today-focus.index') }}" class="nav-link {{ request()->routeIs('today-focus.*') ? 'active' : '' }}">
+                    <i class="bi bi-bullseye"></i> Today's Focus
+                </a>
+
                 <a href="{{ route('scheduler-notifications.index') }}" class="nav-link {{ request()->routeIs('scheduler-notifications.*') ? 'active' : '' }}">
                     <i class="bi bi-calendar-check"></i> Scheduler Notification
                 </a>

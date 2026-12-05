@@ -38,13 +38,14 @@
                                 <th>#</th>
                                 <th>Religion</th>
                                 <th>Quote</th>
+                                <th>Date</th>
                                 <th>Created</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="quoteTableBody">
                             <tr>
-                                <td colspan="5" class="text-center py-4 text-muted">Loading quotes...</td>
+                                <td colspan="6" class="text-center py-4 text-muted">Loading quotes...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -149,7 +150,7 @@
 
             function renderRows(quotes, page = 1, perPage = 10) {
                 if (!quotes.length) {
-                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No quotes found.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No quotes found.</td></tr>';
                     return;
                 }
 
@@ -158,6 +159,7 @@
                         <td>${((page - 1) * perPage) + index + 1}</td>
                         <td>${escapeHtml(item.religion?.name || '-')}</td>
                         <td>${escapeHtml(truncateText(item.quote, 100))}</td>
+                        <td>${formatDate(item.quote_date)}</td>
                         <td>${formatDate(item.created_at)}</td>
                         <td>
                             <div class="table-actions">
@@ -183,7 +185,7 @@
 
             function loadQuotes(page = 1) {
                 currentPage = page;
-                tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Loading quotes...</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Loading quotes...</td></tr>';
 
                 fetch(buildFetchUrl(page), {
                     method: 'GET',
@@ -202,7 +204,7 @@
                     renderPagination(result, 'paginationWrapper', 'tableInfo', page => loadQuotes(page));
                 })
                 .catch(error => {
-                    tableBody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-danger">Failed to load quotes.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load quotes.</td></tr>';
                     renderPagination({}, 'paginationWrapper', 'tableInfo');
                     showToast('Could not load quotes.', 'error');
                     console.error(error);

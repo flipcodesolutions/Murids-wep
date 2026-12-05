@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingStepController;
+use App\Http\Controllers\Api\ProgressController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ReligionController;
 use App\Http\Controllers\Api\UsersController;
@@ -20,7 +21,14 @@ Route::delete('/users/{id}', [UsersController::class, 'destroy']);
 
 Route::get('/religions', [ReligionController::class, 'index']);
 Route::get('/onboarding-steps', [OnboardingStepController::class, 'index']);
-Route::middleware('auth:sanctum')->get('/quotes', [QuoteController::class, 'index']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/quotes', [QuoteController::class, 'index']);
+    Route::get('/history', [ProgressController::class, 'history']);
+    Route::get('/progress/today', [ProgressController::class, 'today']);
+    Route::post('/progress/app-open', [ProgressController::class, 'appOpen']);
+    Route::post('/progress/reminder-open', [ProgressController::class, 'reminderOpen']);
+    Route::post('/progress/reminder-respond', [ProgressController::class, 'reminderRespond']);
+});
 Route::post('/notifications/test', [NotificationController::class, 'sendTestNotification']);
 Route::get('/cron/send-notifications', function (\Illuminate\Http\Request $request) {
     $secret = env('CRON_SECRET', 'murids_cron_2026');

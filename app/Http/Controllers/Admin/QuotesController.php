@@ -57,6 +57,7 @@ class QuotesController extends Controller
         $validated = $request->validate([
             'religion_id' => 'required|exists:religions,id',
             'quote' => 'required|string',
+            'quote_date' => 'nullable|date',
         ]);
 
         Quote::create($validated);
@@ -72,6 +73,7 @@ class QuotesController extends Controller
         $validated = $request->validate([
             'religion_id' => 'required|exists:religions,id',
             'quote' => 'required|string',
+            'quote_date' => 'nullable|date',
         ]);
 
         $quote->update($validated);
