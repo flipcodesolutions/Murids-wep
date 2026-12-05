@@ -14,13 +14,15 @@ class UserProfile extends Model
         'device_token',
         'timezone',
         'date_of_birth',
-        'gender'
+        'gender',
+        'reminder_count',
     ];
 
     protected function casts(): array
     {
         return [
             'notification_enabled' => 'boolean',
+            'reminder_count' => 'integer',
         ];
     }
 

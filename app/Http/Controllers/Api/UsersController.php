@@ -129,9 +129,15 @@ class UsersController extends Controller
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ["email"],
+                required: ["email", "reminder_count"],
                 properties: [
-                    new OA\Property(property: "email", type: "string", format: "email", example: "[EMAIL_ADDRESS]"),
+                    new OA\Property(property: "email", type: "string", format: "email", example: "john@example.com"),
+                    new OA\Property(property: "reminder_count", type: "integer", minimum: 0, example: 3, description: "Daily reminder count (required either at top-level or inside profile)"),
+                    new OA\Property(property: "date_of_birth", type: "string", nullable: true, example: "2512", description: "Day and month of birth in ddMM format"),
+                    new OA\Property(property: "religion_id", type: "integer", nullable: true, example: 1),
+                    new OA\Property(property: "notification_enabled", type: "boolean", nullable: true, example: true),
+                    new OA\Property(property: "device_token", type: "string", nullable: true, example: "fcm_device_token_here"),
+                    new OA\Property(property: "timezone", type: "string", nullable: true, example: "Asia/Kolkata"),
                 ]
             )
         ),
@@ -142,9 +148,10 @@ class UsersController extends Controller
     )]
     public function login(Request $request): JsonResponse
     {
-        $request->validate([
-            'email' => 'required|email',
-        ]);
+        $request->validate(array_merge(
+            ['email' => 'required|email'],
+            $this->profileValidationRules()
+        ));
 
         $user = User::firstOrCreate(
             ['email' => $request->email],
@@ -170,23 +177,14 @@ class UsersController extends Controller
         Auth::login($user);
         $token = $user->createToken('auth_token')->plainTextToken;
 
-        $profileFields = $request->only(['religion_id', 'notification_enabled', 'device_token', 'timezone']);
-
-        if ($request->has('profile') && is_array($request->profile)) {
-            $profileFields = array_merge(
-                $profileFields,
-                $request->profile
-            );
-        }
-
-        $profileData = array_filter($profileFields, fn($value) => !is_null($value));
-
-        if (!empty($profileData)) {
-            UserProfile::updateOrCreate(
-                ['user_id' => $user->id],
-                $profileData
-            );
-        }
+        $this->syncUserProfile($request, $user, [
+            'religion_id',
+            'notification_enabled',
+            'device_token',
+            'timezone',
+            'date_of_birth',
+            'reminder_count',
+        ]);
 
         $user->load('profile');
         $profileEmpty = !$user->profile;
@@ -475,15 +473,22 @@ class UsersController extends Controller
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                required: ["name", "email", "user_type", "provider"],
+                required: ["reminder_count"],
                 properties: [
-                    new OA\Property(property: "name", type: "string", example: "John Doe"),
-                    new OA\Property(property: "email", type: "string", format: "email", example: "john@example.com"),
-                    new OA\Property(property: "user_type", type: "string", enum: ["user"], example: "user"),
-                    new OA\Property(property: "provider", type: "string", enum: ["google", "apple", "other"], example: "other"),
+                    new OA\Property(property: "name", type: "string", nullable: true, example: "John Doe"),
+                    new OA\Property(property: "email", type: "string", format: "email", nullable: true, example: "john@example.com"),
+                    new OA\Property(property: "user_type", type: "string", enum: ["user", "admin"], nullable: true, example: "user"),
+                    new OA\Property(property: "provider", type: "string", enum: ["google", "apple", "other"], nullable: true, example: "other"),
                     new OA\Property(property: "provider_id", type: "string", nullable: true, example: "123456789"),
                     new OA\Property(property: "password", type: "string", format: "password", nullable: true, example: "secret123"),
-                    new OA\Property(property: "password_confirmation", type: "string", format: "password", nullable: true, example: "secret123")
+                    new OA\Property(property: "password_confirmation", type: "string", format: "password", nullable: true, example: "secret123"),
+                    new OA\Property(property: "reminder_count", type: "integer", minimum: 0, example: 3, description: "Daily reminder count (required either at top-level or inside profile)"),
+                    new OA\Property(property: "date_of_birth", type: "string", nullable: true, example: "2512", description: "Day and month of birth in ddMM format"),
+                    new OA\Property(property: "religion_id", type: "integer", nullable: true, example: 1),
+                    new OA\Property(property: "notification_enabled", type: "boolean", nullable: true, example: true),
+                    new OA\Property(property: "device_token", type: "string", nullable: true, example: "fcm_device_token_here"),
+                    new OA\Property(property: "timezone", type: "string", nullable: true, example: "Asia/Kolkata"),
+                    new OA\Property(property: "gender", type: "string", nullable: true, example: "male"),
                 ]
             )
         ),
@@ -496,14 +501,16 @@ class UsersController extends Controller
     {
         $user = User::findOrFail($id);
 
-        $validated = $request->validate([
+        $validated = $request->validate(array_merge([
             'name' => 'nullable|string|max:255',
             'email' => 'nullable|email|unique:users,email,' . $user->id,
             'user_type' => 'nullable|in:user,admin',
             'provider' => 'nullable|in:google,apple,other',
             'provider_id' => 'nullable|string|max:255',
             'password' => 'nullable|string|min:8|confirmed',
-        ]);
+        ], $this->profileValidationRules()));
+
+        unset($validated['reminder_count'], $validated['date_of_birth'], $validated['profile']);
 
         $userData = array_filter($validated, fn($val) => !is_null($val));
 
@@ -517,18 +524,15 @@ class UsersController extends Controller
             $user->update($userData);
         }
 
-        $profileFields = $request->only(['religion_id', 'notification_enabled', 'device_token', 'timezone','date_of_birth','gender']);
-        if ($request->has('profile') && is_array($request->profile)) {
-            $profileFields = array_merge($profileFields, $request->profile);
-        }
-        $profileData = array_filter($profileFields, fn($value) => !is_null($value));
-
-        if (!empty($profileData)) {
-            UserProfile::updateOrCreate(
-                ['user_id' => $user->id],
-                $profileData
-            );
-        }
+        $this->syncUserProfile($request, $user, [
+            'religion_id',
+            'notification_enabled',
+            'device_token',
+            'timezone',
+            'date_of_birth',
+            'gender',
+            'reminder_count',
+        ]);
 
         $answersToProcess = [];
         if ($request->has('answers') && is_array($request->answers)) {
@@ -663,5 +667,54 @@ class UsersController extends Controller
             'success' => true,
             'message' => 'User account and all associated records deleted permanently.',
         ], 200);
+    }
+
+    /**
+     * Shared validation rules for optional user profile fields.
+     */
+    private function profileValidationRules(): array
+    {
+        $dobRule = [
+            'nullable',
+            'string',
+            function (string $attribute, mixed $value, \Closure $fail): void {
+                if (!preg_match('/^(0[1-9]|[12][0-9]|3[01])(0[1-9]|1[0-2])$/', $value, $matches)) {
+                    $fail('The date of birth must be in ddMM format (e.g., 2512).');
+                    return;
+                }
+
+                if (!checkdate((int) $matches[2], (int) $matches[1], 2000)) {
+                    $fail('The date of birth must be a valid day and month in ddMM format.');
+                }
+            },
+        ];
+
+        return [
+            'reminder_count' => 'required_without:profile.reminder_count|integer|min:0',
+            'profile.reminder_count' => 'required_without:reminder_count|integer|min:0',
+            'date_of_birth' => $dobRule,
+            'profile.date_of_birth' => $dobRule,
+        ];
+    }
+
+    /**
+     * Update or create the user's profile from top-level or nested profile fields.
+     */
+    private function syncUserProfile(Request $request, User $user, array $allowedFields): void
+    {
+        $profileFields = $request->only($allowedFields);
+
+        if ($request->has('profile') && is_array($request->profile)) {
+            $profileFields = array_merge($profileFields, $request->profile);
+        }
+
+        $profileData = array_filter($profileFields, fn($value) => !is_null($value));
+
+        if (!empty($profileData)) {
+            UserProfile::updateOrCreate(
+                ['user_id' => $user->id],
+                $profileData
+            );
+        }
     }
 }

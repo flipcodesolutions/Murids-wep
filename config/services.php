@@ -44,5 +44,8 @@ return [
         "client_secret"=>env('APPLE_CLIENT_SECRET'),
         "redirect"=>env('APPLE_REDIRECT_URL'),
     ],
+    "firebase" => [
+        "credentials" => env('FIREBASE_CREDENTIALS', 'storage/app/firebase-credentials.json'),
+    ],
 
 ];

@@ -16,6 +16,64 @@
         }
     ],
     "paths": {
+        "/api/notifications/test": {
+            "post": {
+                "tags": [
+                    "Notifications"
+                ],
+                "summary": "Send a test Firebase push notification to a device token",
+                "description": "Sends a test FCM HTTP v1 push notification to the provided device_token",
+                "operationId": "sendTestNotification",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "device_token",
+                                    "title",
+                                    "body"
+                                ],
+                                "properties": {
+                                    "device_token": {
+                                        "type": "string",
+                                        "example": "fcm_device_token_here"
+                                    },
+                                    "title": {
+                                        "type": "string",
+                                        "example": "Test Notification"
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "example": "Hello from Murids Swagger test!"
+                                    },
+                                    "data": {
+                                        "type": "object",
+                                        "example": {
+                                            "type": "test",
+                                            "screen": "home"
+                                        },
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Test notification sent successfully"
+                    },
+                    "422": {
+                        "description": "Validation error or FCM rejected the request"
+                    },
+                    "500": {
+                        "description": "Firebase configuration error"
+                    }
+                }
+            }
+        },
         "/api/onboarding-steps": {
             "get": {
                 "tags": [
@@ -192,31 +250,33 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "name",
-                                    "email",
-                                    "user_type",
-                                    "provider"
+                                    "reminder_count"
                                 ],
                                 "properties": {
                                     "name": {
                                         "type": "string",
-                                        "example": "John Doe"
+                                        "example": "John Doe",
+                                        "nullable": true
                                     },
                                     "email": {
                                         "type": "string",
                                         "format": "email",
-                                        "example": "john@example.com"
+                                        "example": "john@example.com",
+                                        "nullable": true
                                     },
                                     "user_type": {
                                         "type": "string",
                                         "example": "user",
+                                        "nullable": true,
                                         "enum": [
-                                            "user"
+                                            "user",
+                                            "admin"
                                         ]
                                     },
                                     "provider": {
                                         "type": "string",
                                         "example": "other",
+                                        "nullable": true,
                                         "enum": [
                                             "google",
                                             "apple",
@@ -238,6 +298,43 @@
                                         "type": "string",
                                         "format": "password",
                                         "example": "secret123",
+                                        "nullable": true
+                                    },
+                                    "reminder_count": {
+                                        "description": "Daily reminder count (required either at top-level or inside profile)",
+                                        "type": "integer",
+                                        "example": 3,
+                                        "minimum": 0
+                                    },
+                                    "date_of_birth": {
+                                        "description": "Day and month of birth in ddMM format",
+                                        "type": "string",
+                                        "example": "2512",
+                                        "nullable": true
+                                    },
+                                    "religion_id": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "notification_enabled": {
+                                        "type": "boolean",
+                                        "example": true,
+                                        "nullable": true
+                                    },
+                                    "device_token": {
+                                        "type": "string",
+                                        "example": "fcm_device_token_here",
+                                        "nullable": true
+                                    },
+                                    "timezone": {
+                                        "type": "string",
+                                        "example": "Asia/Kolkata",
+                                        "nullable": true
+                                    },
+                                    "gender": {
+                                        "type": "string",
+                                        "example": "male",
                                         "nullable": true
                                     }
                                 },
@@ -376,13 +473,46 @@
                         "application/json": {
                             "schema": {
                                 "required": [
-                                    "email"
+                                    "email",
+                                    "reminder_count"
                                 ],
                                 "properties": {
                                     "email": {
                                         "type": "string",
                                         "format": "email",
-                                        "example": "[EMAIL_ADDRESS]"
+                                        "example": "john@example.com"
+                                    },
+                                    "reminder_count": {
+                                        "description": "Daily reminder count (required either at top-level or inside profile)",
+                                        "type": "integer",
+                                        "example": 3,
+                                        "minimum": 0
+                                    },
+                                    "date_of_birth": {
+                                        "description": "Day and month of birth in ddMM format",
+                                        "type": "string",
+                                        "example": "2512",
+                                        "nullable": true
+                                    },
+                                    "religion_id": {
+                                        "type": "integer",
+                                        "example": 1,
+                                        "nullable": true
+                                    },
+                                    "notification_enabled": {
+                                        "type": "boolean",
+                                        "example": true,
+                                        "nullable": true
+                                    },
+                                    "device_token": {
+                                        "type": "string",
+                                        "example": "fcm_device_token_here",
+                                        "nullable": true
+                                    },
+                                    "timezone": {
+                                        "type": "string",
+                                        "example": "Asia/Kolkata",
+                                        "nullable": true
                                     }
                                 },
                                 "type": "object"
@@ -417,6 +547,10 @@
         }
     },
     "tags": [
+        {
+            "name": "Notifications",
+            "description": "API Endpoints for Firebase Push Notifications"
+        },
         {
             "name": "Onboarding Steps",
             "description": "API Endpoints for Onboarding Steps"
