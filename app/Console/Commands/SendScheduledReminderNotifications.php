@@ -31,6 +31,9 @@ class SendScheduledReminderNotifications extends Command
 
         foreach ($profiles as $profile) {
             $timezone = $profile->timezone ?: config('app.timezone', 'UTC');
+            if (strtoupper(trim($timezone)) === 'IST') {
+                $timezone = 'Asia/Kolkata';
+            }
 
             try {
                 $now = Carbon::now($timezone);

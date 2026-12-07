@@ -44,3 +44,17 @@ Route::get('/cron/send-notifications', function (\Illuminate\Http\Request $reque
         'output' => trim(\Illuminate\Support\Facades\Artisan::output()),
     ]);
 });
+
+Route::get('/cron/clear-cache', function (\Illuminate\Http\Request $request) {
+    $secret = env('CRON_SECRET', 'murids_cron_2026');
+    if ($request->query('key') !== $secret) {
+        return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+    }
+
+    \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Config, route, and cache cleared.',
+    ]);
+});
