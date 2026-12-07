@@ -30,6 +30,11 @@
                         </div>
 
                         <div class="col-12">
+                            <label for="religious_greeting" class="form-label-custom">Religious Greeting</label>
+                            <input type="text" class="form-control form-control-custom" id="religious_greeting" name="religious_greeting" placeholder="e.g. Ya Ali Madad, Assalamu Alaikum, Peace be with you">
+                        </div>
+
+                        <div class="col-12">
                             <label for="description" class="form-label-custom">Description</label>
                             <textarea class="form-control form-control-custom" id="description" name="description" rows="4" placeholder="Short description about this religion"></textarea>
                         </div>

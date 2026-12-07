@@ -46,6 +46,7 @@ class ReligionController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:religions,name',
+            'religious_greeting' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'image' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
             'status' => 'nullable',
@@ -77,6 +78,7 @@ class ReligionController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:religions,name,'.$religion->id,
+            'religious_greeting' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'image' => 'nullable|file|mimes:jpg,jpeg,png,gif,webp,svg|max:2048',
             'status' => 'nullable',

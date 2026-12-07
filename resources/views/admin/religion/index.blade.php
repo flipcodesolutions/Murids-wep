@@ -31,6 +31,7 @@
                             <tr>
                                 <th>#</th>
                                 <th>Name</th>
+                                <th>Religious Greeting</th>
                                 <th>Description</th>
                                 <th>Status</th>
                                 <th>Created</th>
@@ -39,7 +40,7 @@
                         </thead>
                         <tbody id="religionTableBody">
                             <tr id="loadingRow">
-                                <td colspan="6" class="text-center py-4 text-muted">Loading religions...</td>
+                                <td colspan="7" class="text-center py-4 text-muted">Loading religions...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -153,7 +154,7 @@
 
             function renderRows(religions, page = 1, perPage = 10) {
                 if (!religions.length) {
-                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No religions found. Add your first religion.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No religions found. Add your first religion.</td></tr>';
                     return;
                 }
 
@@ -173,6 +174,7 @@
                                 <span>${escapeHtml(religion.name)}</span>
                             </div>
                         </td>
+                        <td>${escapeHtml(religion.religious_greeting || '-')}</td>
                         <td>${escapeHtml(truncateText(religion.description, 60))}</td>
                         <td>${getStatusBadge(religion.status)}</td>
                         <td>${formatDate(religion.created_at)}</td>
@@ -222,7 +224,7 @@
                         renderPagination(result, 'paginationWrapper', 'tableInfo', page => loadReligions(page, currentSearch));
                     })
                     .catch(error => {
-                        tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load religions.</td></tr>';
+                        tableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-danger">Failed to load religions.</td></tr>';
                         renderPagination({}, 'paginationWrapper', 'tableInfo');
                         showToast('Could not load religions. Please refresh the page.', 'error');
                         console.error(error);

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Quote;
+use App\Models\Religion;
 use App\Models\SchedulerNotification;
 use App\Models\TodayFocus;
 use App\Services\DailyProgressService;
@@ -68,10 +69,13 @@ class QuoteController extends Controller
 
         $nextReflection = $this->getNextReflection($user, $religionId, $today);
 
+        $religion = Religion::find($religionId);
+
         return response()->json([
             'success' => true,
             'message' => 'Quotes retrieved successfully.',
             'religion_id' => $religionId,
+            'religious_greeting' => $religion?->religious_greeting,
             'today_progress' => $progressService->getDailyProgressSummary($user),
             'today_focus' => $todayFocus,
             'next_reflection' => $nextReflection,

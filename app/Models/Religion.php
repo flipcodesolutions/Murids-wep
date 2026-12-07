@@ -11,6 +11,7 @@ class Religion extends Model
 {
     protected $fillable = [
         'name',
+        'religious_greeting',
         'description',
         'image',
         'status',

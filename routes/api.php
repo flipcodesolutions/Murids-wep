@@ -58,3 +58,22 @@ Route::get('/cron/clear-cache', function (\Illuminate\Http\Request $request) {
         'message' => 'Config, route, and cache cleared.',
     ]);
 });
+
+Route::get('/cron/migrate', function (\Illuminate\Http\Request $request) {
+    $secret = env('CRON_SECRET', 'murids_cron_2026');
+    if ($request->query('key') !== $secret) {
+        return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+    }
+
+    $params = ['--force' => true];
+    if ($request->filled('path')) {
+        $params['--path'] = $request->query('path');
+    }
+
+    \Illuminate\Support\Facades\Artisan::call('migrate', $params);
+
+    return response()->json([
+        'success' => true,
+        'output' => trim(\Illuminate\Support\Facades\Artisan::output()),
+    ]);
+});
