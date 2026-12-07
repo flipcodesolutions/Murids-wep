@@ -32,8 +32,11 @@ class ProgressController extends Controller
         $date = $request->query('date', $now->toDateString());
         $targetDate = Carbon::parse($date, $now->timezone)->startOfDay();
         $todayDate = $now->copy()->startOfDay();
+        $userCreatedDate = $user->created_at
+            ? $user->created_at->copy()->timezone($now->timezone)->startOfDay()
+            : $todayDate;
 
-        if ($targetDate->greaterThan($todayDate) || !$religionId) {
+        if ($targetDate->greaterThan($todayDate) || $targetDate->lessThan($userCreatedDate) || !$religionId) {
             return response()->json([
                 'success' => true,
                 'date' => $targetDate->toDateString(),
