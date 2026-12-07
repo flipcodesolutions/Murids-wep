@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ProgressController;
 use App\Http\Controllers\Api\QuoteController;
 use App\Http\Controllers\Api\ReligionController;
 use App\Http\Controllers\Api\UsersController;
+use App\Http\Middleware\ApiTokenAuth;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [UsersController::class, 'login']);
@@ -21,7 +22,7 @@ Route::delete('/users/{id}', [UsersController::class, 'destroy']);
 
 Route::get('/religions', [ReligionController::class, 'index']);
 Route::get('/onboarding-steps', [OnboardingStepController::class, 'index']);
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(ApiTokenAuth::class)->group(function () {
     Route::get('/quotes', [QuoteController::class, 'index']);
     Route::get('/history', [ProgressController::class, 'history']);
     Route::get('/progress/today', [ProgressController::class, 'today']);

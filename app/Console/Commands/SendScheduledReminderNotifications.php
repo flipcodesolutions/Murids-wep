@@ -39,11 +39,17 @@ class SendScheduledReminderNotifications extends Command
             }
 
             $count = min(8, max(1, (int) $profile->reminder_count));
-            $slots = $this->buildTimeSlots($count);
-            $currentHm = $now->format('H:i');
+            $slots = $this->buildTimeSlots($count, $now);
 
-            $slotIndex = array_search($currentHm, $slots, true);
-            if ($slotIndex === false) {
+            $slotIndex = null;
+            foreach ($slots as $idx => $slotTime) {
+                $diff = abs($now->diffInMinutes($slotTime, false));
+                if ($diff <= 1) {
+                    $slotIndex = $idx;
+                    break;
+                }
+            }
+            if ($slotIndex === null) {
                 continue;
             }
 
@@ -67,7 +73,7 @@ class SendScheduledReminderNotifications extends Command
             }
 
             try {
-                $firebase->sendToToken(
+                $result = $firebase->sendToToken(
                     $profile->device_token,
                     'Daily Reminder',
                     $question->question,
@@ -77,7 +83,13 @@ class SendScheduledReminderNotifications extends Command
                         'image' => $question->image ? asset('images/' . ltrim($question->image, '/')) : '',
                     ]
                 );
-                $sentCount++;
+
+                if (!empty($result['success'])) {
+                    $sentCount++;
+                    Log::info("Scheduled notification sent to user {$profile->user_id} (slot {$slotIndex}, question {$question->id})");
+                } else {
+                    Log::error("Scheduled notification FCM error for user {$profile->user_id}: " . ($result['message'] ?? 'Unknown error'));
+                }
             } catch (\Throwable $e) {
                 Log::error("Scheduled notification failed for user {$profile->user_id}: {$e->getMessage()}");
             }
@@ -88,18 +100,18 @@ class SendScheduledReminderNotifications extends Command
         return self::SUCCESS;
     }
 
-    private function buildTimeSlots(int $count): array
+    private function buildTimeSlots(int $count, Carbon $now): array
     {
-        $start = Carbon::createFromTime(8, 0, 0);
+        $start = $now->copy()->setTime(8, 0, 0);
 
         if ($count === 1) {
-            return [$start->format('H:i')];
+            return [$start];
         }
 
         $slots = [];
         for ($i = 0; $i < $count; $i++) {
             $minutes = (int) round($i * 720 / ($count - 1));
-            $slots[] = $start->copy()->addMinutes($minutes)->format('H:i');
+            $slots[] = $start->copy()->addMinutes($minutes);
         }
 
         return $slots;
