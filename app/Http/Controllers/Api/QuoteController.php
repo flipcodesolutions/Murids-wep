@@ -92,6 +92,9 @@ class QuoteController extends Controller
         }
 
         $timezone = $user->profile?->timezone ?: config('app.timezone', 'UTC');
+        if (strtoupper(trim($timezone)) === 'IST') {
+            $timezone = 'Asia/Kolkata';
+        }
         try {
             $now = Carbon::now($timezone);
         } catch (\Throwable) {

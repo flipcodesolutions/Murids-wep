@@ -45,6 +45,21 @@ Route::get('/cron/send-notifications', function (\Illuminate\Http\Request $reque
     ]);
 });
 
+Route::get('/cron/users-debug', function (\Illuminate\Http\Request $request) {
+    $secret = env('CRON_SECRET', 'murids_cron_2026');
+    if ($request->query('key') !== $secret) {
+        return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+    }
+
+    $users = \App\Models\User::with('profile')->orderByDesc('id')->get();
+
+    return response()->json([
+        'success' => true,
+        'count' => $users->count(),
+        'data' => $users,
+    ]);
+});
+
 Route::get('/cron/clear-cache', function (\Illuminate\Http\Request $request) {
     $secret = env('CRON_SECRET', 'murids_cron_2026');
     if ($request->query('key') !== $secret) {
@@ -75,5 +90,20 @@ Route::get('/cron/migrate', function (\Illuminate\Http\Request $request) {
     return response()->json([
         'success' => true,
         'output' => trim(\Illuminate\Support\Facades\Artisan::output()),
+    ]);
+});
+
+Route::get('/cron/users-debug', function (\Illuminate\Http\Request $request) {
+    $secret = env('CRON_SECRET', 'murids_cron_2026');
+    if ($request->query('key') !== $secret) {
+        return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+    }
+
+    $users = \App\Models\User::with('profile')->orderByDesc('id')->get();
+
+    return response()->json([
+        'success' => true,
+        'count' => $users->count(),
+        'data' => $users,
     ]);
 });

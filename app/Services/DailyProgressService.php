@@ -11,6 +11,9 @@ class DailyProgressService
     public function getTodayDateForUser(User $user): string
     {
         $timezone = $user->profile?->timezone ?: config('app.timezone', 'UTC');
+        if (strtoupper(trim($timezone)) === 'IST') {
+            $timezone = 'Asia/Kolkata';
+        }
 
         try {
             return Carbon::now($timezone)->toDateString();

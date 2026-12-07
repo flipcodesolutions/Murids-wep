@@ -22,6 +22,9 @@ class ProgressController extends Controller
         $user = $request->user();
         $religionId = $user->profile?->religion_id;
         $timezone = $user->profile?->timezone ?: config('app.timezone', 'UTC');
+        if (strtoupper(trim($timezone)) === 'IST') {
+            $timezone = 'Asia/Kolkata';
+        }
 
         try {
             $now = Carbon::now($timezone);
