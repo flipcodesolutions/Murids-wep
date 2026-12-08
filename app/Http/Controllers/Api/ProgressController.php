@@ -67,7 +67,10 @@ class ProgressController extends Controller
         $endUtc = $targetDate->copy()->endOfDay()->setTimezone('UTC');
 
         $sentNotifications = Notification::where('user_id', $user->id)
-            ->where('type', 'like', 'question:%')
+            ->where(function ($q) {
+                $q->where('type', 'like', 'question:%')
+                  ->orWhere('type', 'manual');
+            })
             ->whereBetween('sent_at', [$startUtc, $endUtc])
             ->orderBy('sent_at')
             ->get();
@@ -81,6 +84,7 @@ class ProgressController extends Controller
         }
 
         $questionIds = $sentNotifications
+            ->filter(fn ($n) => str_starts_with((string) $n->type, 'question:'))
             ->map(fn ($n) => (int) str_replace('question:', '', $n->type))
             ->unique()
             ->values();
@@ -93,12 +97,14 @@ class ProgressController extends Controller
 
         $history = [];
         foreach ($sentNotifications as $notification) {
-            $qId = (int) str_replace('question:', '', $notification->type);
-            $question = $questions->get($qId);
-            $userAnswer = $answers->get($qId);
+            $isQuestion = str_starts_with((string) $notification->type, 'question:');
+            $qId = $isQuestion ? (int) str_replace('question:', '', $notification->type) : null;
+            $question = $qId ? $questions->get($qId) : null;
+            $userAnswer = $qId ? $answers->get($qId) : null;
 
             $history[] = [
                 'question_id' => $qId,
+                'title' => $notification->title,
                 'question' => $question?->question ?? $notification->body,
                 'image_url' => ($question && $question->image) ? asset('images/' . ltrim($question->image, '/')) : null,
                 'scheduled_time' => $notification->sent_at->copy()->timezone($now->timezone)->format('H:i'),

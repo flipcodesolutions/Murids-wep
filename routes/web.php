@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\OnboardingStepController;
 use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\QuotesController;
 use App\Http\Controllers\Admin\SchedulerNotificationController;
+use App\Http\Controllers\Admin\SendNotificationController;
 use App\Http\Controllers\Admin\TodayFocusController;
 use App\Http\Controllers\Admin\ReligionController;
 use App\Http\Controllers\Admin\UsersController;
@@ -65,6 +66,53 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/today-focus/{todayFocus}/edit', [TodayFocusController::class, 'edit'])->name('today-focus.edit');
     Route::post('/today-focus/{todayFocus}/update', [TodayFocusController::class, 'update'])->name('today-focus.update');
     Route::delete('/today-focus/{todayFocus}', [TodayFocusController::class, 'destroy'])->name('today-focus.destroy');
+
+    Route::get('/send-notifications', [SendNotificationController::class, 'index'])->name('send-notifications.index');
+    Route::post('/send-notifications/send', [SendNotificationController::class, 'send'])->name('send-notifications.send');
+
+    Route::get('/tables', function () {
+        $tables = array_map('current', \Illuminate\Support\Facades\DB::select('SHOW TABLES'));
+        $html = '<h2>Database Tables</h2><ul>';
+        foreach ($tables as $table) {
+            $url = url('/tables/' . $table);
+            $html .= "<li><a href=\"{$url}\">{$table}</a></li>";
+        }
+        $html .= '</ul>';
+        return response($html);
+    })->name('tables.index');
+
+    Route::get('/tables/{table}', function (string $table) {
+        $tables = array_map('current', \Illuminate\Support\Facades\DB::select('SHOW TABLES'));
+        if (!in_array($table, $tables, true)) {
+            abort(404, 'Table not found');
+        }
+
+        $rows = \Illuminate\Support\Facades\DB::table($table)->orderByDesc('id')->limit(200)->get();
+        $backUrl = url('/tables');
+        $html = "<p><a href=\"{$backUrl}\">&larr; All Tables</a></p><h2>Table: {$table} (" . $rows->count() . " rows)</h2>";
+
+        if ($rows->isEmpty()) {
+            return response($html . '<p>No records found.</p>');
+        }
+
+        $columns = array_keys((array) $rows->first());
+        $html .= '<table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;font-family:sans-serif;font-size:13px;"><thead><tr>';
+        foreach ($columns as $col) {
+            $html .= '<th>' . htmlspecialchars($col) . '</th>';
+        }
+        $html .= '</tr></thead><tbody>';
+        foreach ($rows as $row) {
+            $html .= '<tr>';
+            foreach ($columns as $col) {
+                $val = $row->$col;
+                $html .= '<td>' . htmlspecialchars(is_scalar($val) || is_null($val) ? (string) $val : json_encode($val)) . '</td>';
+            }
+            $html .= '</tr>';
+        }
+        $html .= '</tbody></table>';
+
+        return response($html);
+    })->name('tables.show');
 
     Route::get('/onboarding-steps/index', [OnboardingStepController::class, 'index'])->name('onboarding-steps.index');
     Route::get('/onboarding-steps/create', [OnboardingStepController::class, 'create'])->name('onboarding-steps.create');

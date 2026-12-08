@@ -61,6 +61,10 @@
                     <i class="bi bi-calendar-check"></i> Scheduler Notification
                 </a>
 
+                <a href="{{ route('send-notifications.index') }}" class="nav-link {{ request()->routeIs('send-notifications.*') ? 'active' : '' }}">
+                    <i class="bi bi-bell"></i> Send Notification
+                </a>
+
                 <a href="{{ route('users.index') }}" class="nav-link {{ request()->routeIs('users.*') ? 'active' : '' }}">
                     <i class="bi bi-people"></i> Users
                 </a>
