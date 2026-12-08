@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\Notification;
 use App\Models\Question;
 use App\Models\SchedulerNotification;
 use App\Models\UserProfile;
@@ -89,6 +90,14 @@ class SendScheduledReminderNotifications extends Command
 
                 if (!empty($result['success'])) {
                     $sentCount++;
+                    Notification::create([
+                        'user_id' => $profile->user_id,
+                        'title' => 'Daily Reminder',
+                        'body' => $question->question,
+                        'type' => 'question:' . $question->id,
+                        'sent_at' => now(),
+                        'is_read' => false,
+                    ]);
                     Log::info("Scheduled notification sent to user {$profile->user_id} (slot {$slotIndex}, question {$question->id})");
                 } else {
                     Log::error("Scheduled notification FCM error for user {$profile->user_id}: " . ($result['message'] ?? 'Unknown error'));

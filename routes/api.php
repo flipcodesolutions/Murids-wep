@@ -25,6 +25,7 @@ Route::get('/onboarding-steps', [OnboardingStepController::class, 'index']);
 Route::middleware(ApiTokenAuth::class)->group(function () {
     Route::get('/quotes', [QuoteController::class, 'index']);
     Route::get('/history', [ProgressController::class, 'history']);
+    Route::post('/user/device-info', [ProgressController::class, 'updateDeviceInfo']);
     Route::get('/progress/today', [ProgressController::class, 'today']);
     Route::post('/progress/app-open', [ProgressController::class, 'appOpen']);
     Route::post('/progress/reminder-open', [ProgressController::class, 'reminderOpen']);
