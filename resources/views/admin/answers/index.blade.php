@@ -6,13 +6,19 @@
         <div class="content-card">
             <div class="card-header-custom">
                 <h3 class="card-header-title">Reports</h3>
+            </div>
 
-                <div class="card-header-toolbar single-row-toolbar">
-                    <div class="search-box-wrap">
-                        <span class="search-box-icon">
-                            <i class="bi bi-search"></i>
-                        </span>
-                        <input type="text" id="tableSearch" class="form-control form-control-sm search-box-input" placeholder="Search reports...">
+            <div class="card-body-custom border-bottom">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label for="religionFilter" class="form-label">Religion</label>
+                        <select id="religionFilter" class="form-select form-select-md">
+                            <option value="">All Religions</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="tableSearch" class="form-label">Search</label>
+                        <input type="text" id="tableSearch" class="form-control form-control-md" placeholder="Search question or religion...">
                     </div>
                 </div>
             </div>
@@ -23,18 +29,16 @@
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>User</th>
                                 <th>Religion</th>
-                                <th>Time Slot</th>
-                                <th>Question</th>
-                                <th>Answer</th>
-                                <th>Answered At</th>
-                                <th>Created</th>
+                                <th>Question / Notification</th>
+                                <th>Yes</th>
+                                <th>No</th>
+                                <th>Total</th>
                             </tr>
                         </thead>
                         <tbody id="answerTableBody">
                             <tr>
-                                <td colspan="8" class="text-center py-4 text-muted">Loading reports...</td>
+                                <td colspan="6" class="text-center py-4 text-muted">Loading reports...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -56,9 +60,11 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const fetchUrl = @json(route('answers.index'));
+            const religionsUrl = @json(route('religions.fetch'));
             const tableBody = document.getElementById('answerTableBody');
             const table = document.getElementById('dataTable');
             const tableSearch = document.getElementById('tableSearch');
+            const religionFilter = document.getElementById('religionFilter');
 
             let currentPage = 1;
             let currentSearch = '';
@@ -114,29 +120,43 @@
                 });
             }
 
+            function populateReligionsFilter() {
+                fetch(`${religionsUrl}?per_page=100`, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(res => res.json())
+                .then(result => {
+                    const religions = result.data || [];
+                    religionFilter.innerHTML = '<option value="">All Religions</option>' +
+                        religions.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+                })
+                .catch(err => console.error(err));
+            }
+
             function buildFetchUrl(page = 1, search = '') {
                 const url = new URL(fetchUrl, window.location.origin);
                 url.searchParams.set('page', page);
+                if (religionFilter && religionFilter.value) {
+                    url.searchParams.set('religion_id', religionFilter.value);
+                }
                 if (search) url.searchParams.set('search', search);
                 return url.toString();
             }
 
             function renderRows(rows, page = 1, perPage = 10) {
                 if (!rows.length) {
-                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">No reports found.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No reports found.</td></tr>';
                     return;
                 }
 
                 tableBody.innerHTML = rows.map((item, index) => `
                     <tr>
                         <td>${((page - 1) * perPage) + index + 1}</td>
-                        <td>${escapeHtml(item.user?.name || '-')}</td>
                         <td>${escapeHtml(item.religion?.name || '-')}</td>
-                        <td>${escapeHtml(item.time_slot?.name || item.time_slot?.title || '-')}</td>
-                        <td>${escapeHtml(truncateText(item.question?.question || '-', 80))}</td>
-                        <td>${getAnswerBadge(item.answer)}</td>
-                        <td>${formatDateTime(item.answered_at)}</td>
-                        <td>${formatDate(item.created_at)}</td>
+                        <td>${escapeHtml(truncateText(item.question || '-', 100))}</td>
+                        <td><span class="badge-status active">${item.yes_count ?? 0}</span></td>
+                        <td><span class="badge-status inactive">${item.no_count ?? 0}</span></td>
+                        <td><strong>${item.total_count ?? 0}</strong></td>
                     </tr>
                 `).join('');
 
@@ -146,7 +166,7 @@
             function loadAnswers(page = 1, search = '') {
                 currentPage = page;
                 currentSearch = search;
-                tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-muted">Loading reports...</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Loading reports...</td></tr>';
 
                 fetch(buildFetchUrl(page, search), {
                     method: 'GET',
@@ -165,10 +185,14 @@
                     renderPagination(result, 'paginationWrapper', 'tableInfo', page => loadAnswers(page, currentSearch));
                 })
                 .catch(error => {
-                    tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4 text-danger">Failed to load reports.</td></tr>';
+                    tableBody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-danger">Failed to load reports.</td></tr>';
                     renderPagination({}, 'paginationWrapper', 'tableInfo');
                     console.error(error);
                 });
+            }
+
+            if (religionFilter) {
+                religionFilter.addEventListener('change', () => loadAnswers(1, tableSearch ? tableSearch.value.trim() : ''));
             }
 
             if (tableSearch) {
@@ -183,6 +207,7 @@
                 });
             }
 
+            populateReligionsFilter();
             loadAnswers(1, '');
         });
     </script>

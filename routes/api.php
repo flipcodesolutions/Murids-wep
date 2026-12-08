@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingStepController;
 use App\Http\Controllers\Api\ProgressController;
 use App\Http\Controllers\Api\QuoteController;
+use App\Http\Controllers\Api\SavedNotificationController;
 use App\Http\Controllers\Api\ReligionController;
 use App\Http\Controllers\Api\UsersController;
 use App\Http\Middleware\ApiTokenAuth;
@@ -26,6 +27,9 @@ Route::middleware(ApiTokenAuth::class)->group(function () {
     Route::get('/quotes', [QuoteController::class, 'index']);
     Route::get('/history', [ProgressController::class, 'history']);
     Route::post('/user/device-info', [ProgressController::class, 'updateDeviceInfo']);
+    Route::get('/saved-notifications', [SavedNotificationController::class, 'index']);
+    Route::post('/saved-notifications', [SavedNotificationController::class, 'store']);
+    Route::delete('/saved-notifications/{id}', [SavedNotificationController::class, 'destroy']);
     Route::get('/progress/today', [ProgressController::class, 'today']);
     Route::post('/progress/app-open', [ProgressController::class, 'appOpen']);
     Route::post('/progress/reminder-open', [ProgressController::class, 'reminderOpen']);

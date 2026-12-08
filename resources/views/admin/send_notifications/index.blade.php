@@ -34,9 +34,12 @@
                 </form>
             </div>
 
-            <div class="card-body-custom border-bottom py-2 d-flex justify-content-between align-items-center">
+            <div class="card-body-custom border-bottom py-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
                 <span class="fw-semibold">Select Users</span>
-                <span class="badge-status active" id="selectedCountBadge">0 Selected</span>
+                <div class="d-flex align-items-center gap-2">
+                    <input type="text" id="userSearch" class="form-control form-control-sm" style="width: 240px;" placeholder="Search name, email, religion...">
+                    <span class="badge-status active" id="selectedCountBadge">0 Selected</span>
+                </div>
             </div>
 
             <div class="card-body-custom p-0">
@@ -82,6 +85,13 @@
                     </table>
                 </div>
             </div>
+
+            <div class="card-body-custom border-top table-footer">
+                <div class="table-footer-inner">
+                    <span class="text-muted table-footer-info" id="tableInfo">Showing 0 entries</span>
+                    <div id="paginationWrapper" class="theme-pagination"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -95,6 +105,70 @@
             const sendBtn = document.getElementById('sendBtn');
             const selectAll = document.getElementById('selectAllUsers');
             const selectedCountBadge = document.getElementById('selectedCountBadge');
+            const userSearch = document.getElementById('userSearch');
+            const tableInfo = document.getElementById('tableInfo');
+            const paginationWrapper = document.getElementById('paginationWrapper');
+            const allRows = Array.from(document.querySelectorAll('tbody tr')).filter(r => r.querySelector('.user-checkbox'));
+            const perPage = 10;
+            let currentPage = 1;
+
+            function getFilteredRows() {
+                const q = userSearch ? userSearch.value.trim().toLowerCase() : '';
+                if (!q) return allRows;
+                return allRows.filter(row => row.textContent.toLowerCase().includes(q));
+            }
+
+            function renderTablePage(page = 1) {
+                const filtered = getFilteredRows();
+                const total = filtered.length;
+                const totalPages = Math.max(1, Math.ceil(total / perPage));
+                currentPage = Math.min(Math.max(1, page), totalPages);
+
+                const startIdx = (currentPage - 1) * perPage;
+                const endIdx = startIdx + perPage;
+
+                allRows.forEach(r => (r.style.display = 'none'));
+                filtered.slice(startIdx, endIdx).forEach(r => (r.style.display = ''));
+
+                if (tableInfo) {
+                    const from = total === 0 ? 0 : startIdx + 1;
+                    const to = Math.min(endIdx, total);
+                    tableInfo.textContent = `Showing ${from} to ${to} of ${total} entries`;
+                }
+
+                if (paginationWrapper) {
+                    if (totalPages <= 1) {
+                        paginationWrapper.innerHTML = '';
+                    } else {
+                        let html = '<ul class="pagination pagination-sm mb-0">';
+                        html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPage - 1}">&laquo;</a></li>`;
+                        for (let p = 1; p <= totalPages; p++) {
+                            html += `<li class="page-item ${p === currentPage ? 'active' : ''}"><a class="page-link" href="#" data-page="${p}">${p}</a></li>`;
+                        }
+                        html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPage + 1}">&raquo;</a></li>`;
+                        html += '</ul>';
+                        paginationWrapper.innerHTML = html;
+
+                        paginationWrapper.querySelectorAll('a.page-link').forEach(a => {
+                            a.addEventListener('click', function(e) {
+                                e.preventDefault();
+                                const target = parseInt(this.dataset.page, 10);
+                                if (!isNaN(target) && target >= 1 && target <= totalPages) {
+                                    renderTablePage(target);
+                                }
+                            });
+                        });
+                    }
+                }
+            }
+
+            if (userSearch) {
+                userSearch.addEventListener('input', function() {
+                    renderTablePage(1);
+                });
+            }
+
+            renderTablePage(1);
 
             function getCsrfToken() {
                 const meta = document.querySelector('meta[name="csrf-token"]');
@@ -158,6 +232,13 @@
                     }))
                     .then(result => {
                         toastr.success(result.message || 'Notification sent.');
+                        document.getElementById('message').value = '';
+                        form.classList.remove('was-validated');
+                        if (selectAll) selectAll.checked = false;
+                        document.querySelectorAll('.user-checkbox').forEach(cb => {
+                            cb.checked = false;
+                        });
+                        updateSelectedCount();
                     })
                     .catch(error => {
                         let msg = 'Failed to send notification.';
