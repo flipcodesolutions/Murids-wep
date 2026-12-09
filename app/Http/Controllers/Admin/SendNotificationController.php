@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Services\FirebaseNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class SendNotificationController extends Controller
 {
@@ -59,11 +60,14 @@ class SendNotificationController extends Controller
                         'sent_at' => now(),
                         'is_read' => false,
                     ]);
+                    Log::info("Manual notification sent to user {$user->id}");
                 } else {
                     $failedCount++;
+                    Log::error("Manual notification FCM error for user {$user->id}: " . ($result['message'] ?? 'Unknown error'));
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 $failedCount++;
+                Log::error("Manual notification failed for user {$user->id}: {$e->getMessage()}");
             }
         }
 

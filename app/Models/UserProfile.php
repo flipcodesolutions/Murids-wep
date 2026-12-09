@@ -16,6 +16,11 @@ class UserProfile extends Model
         'date_of_birth',
         'gender',
         'reminder_count',
+        'level',
+        'consecutive_days',
+        'last_active_date',
+        'grace_used_week',
+        'welcome_back_message',
     ];
 
     protected function casts(): array

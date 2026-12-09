@@ -258,12 +258,12 @@ class UsersController extends Controller
             ?? ($request->profile['religion_id'] ?? null)
             ?? ($request->answers[0]['religion_id'] ?? null);
 
-        $onboardingSteps = OnboardingStep::query()
+       $onboardingSteps = OnboardingStep::query()
             ->when($religionId, function ($q) use ($religionId) {
                 $q->where('religion_id', $religionId);
             })
             ->orderBy('id', 'asc')
-            ->get();
+            ->get(); 
 
         $userAnswers = UserAnswer::where('user_id', $user->id)
             ->get()

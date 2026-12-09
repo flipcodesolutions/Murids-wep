@@ -76,6 +76,7 @@ class QuoteController extends Controller
             'message' => 'Quotes retrieved successfully.',
             'religion_id' => $religionId,
             'religious_greeting' => $religion?->religious_greeting,
+            'level_info' => $progressService->getLevelInfo($user),
             'today_progress' => $progressService->getDailyProgressSummary($user),
             'today_focus' => $todayFocus,
             'next_reflection' => $nextReflection,

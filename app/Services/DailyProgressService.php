@@ -47,6 +47,7 @@ class DailyProgressService
 
         if ($progress->app_open_count === 0) {
             $progress->app_open_points = 5;
+            $this->updateUserLevel($user, $progress->progress_date->toDateString());
         } elseif ($progress->app_open_points < 10) {
             $progress->app_open_points = min(10, $progress->app_open_points + 1);
         }
@@ -146,6 +147,7 @@ class DailyProgressService
             'date' => $today,
             'percentage' => (int) round($dailyProgress),
             'exact_percentage' => $dailyProgress,
+            'level_info' => $this->getLevelInfo($user),
             'app_opening' => [
                 'points' => $appPoints,
                 'max_points' => 10,
@@ -167,5 +169,78 @@ class DailyProgressService
                 'weight' => 15,
             ],
         ];
+    }
+
+    public function getLevelInfo(User $user): array
+    {
+        $profile = $user->profile;
+
+        return [
+            'level' => (int) ($profile?->level ?? 1),
+            'consecutive_days' => (int) ($profile?->consecutive_days ?? 0),
+            'welcome_back_message' => $profile?->welcome_back_message,
+            'popup_text' => "Your level grows as you return. Every 3 days in a row you visit, you move up a level. One missed day each week is on us. If you're away for 3 days, your level drops by 2, and you can always climb back.",
+        ];
+    }
+
+    private function updateUserLevel(User $user, string $todayDate): void
+    {
+        $profile = $user->profile;
+        if (!$profile) {
+            return;
+        }
+
+        $today = Carbon::parse($todayDate)->startOfDay();
+        $lastActive = $profile->last_active_date ? Carbon::parse($profile->last_active_date)->startOfDay() : null;
+        $level = max(1, (int) ($profile->level ?? 1));
+        $consecutive = (int) ($profile->consecutive_days ?? 0);
+        $graceWeek = $profile->grace_used_week;
+        $currentWeek = $today->format('o-\WW');
+        $welcomeBack = null;
+
+        if (!$lastActive) {
+            $consecutive = 1;
+        } elseif ($lastActive->equalTo($today)) {
+            return;
+        } else {
+            $daysDiff = (int) $lastActive->diffInDays($today);
+
+            if ($daysDiff === 1) {
+                $consecutive += 1;
+                if ($consecutive % 3 === 0) {
+                    $level += 1;
+                }
+            } elseif ($daysDiff === 2 && $graceWeek !== $currentWeek) {
+                $graceWeek = $currentWeek;
+                $consecutive += 1;
+                if ($consecutive % 3 === 0) {
+                    $level += 1;
+                }
+                $welcomeBack = $this->formatWelcomeBack($user);
+            } else {
+                $missedDays = $daysDiff - 1;
+                if ($missedDays >= 3) {
+                    $level = max(1, $level - 2);
+                }
+                $consecutive = 1;
+                $welcomeBack = $this->formatWelcomeBack($user);
+            }
+        }
+
+        $profile->update([
+            'level' => $level,
+            'consecutive_days' => $consecutive,
+            'last_active_date' => $todayDate,
+            'grace_used_week' => $graceWeek,
+            'welcome_back_message' => $welcomeBack,
+        ]);
+    }
+
+    private function formatWelcomeBack(User $user): string
+    {
+        $name = $user->name ?: 'Friend';
+        $guide = $user->profile?->religion?->name ?: 'Your Guide';
+
+        return "You were called back, {$name}. {$guide} is with you.";
     }
 }
