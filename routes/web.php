@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AnswersController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\FeedbackController;
 use App\Http\Controllers\Admin\OnboardingStepController;
 use App\Http\Controllers\Admin\QuestionsController;
 use App\Http\Controllers\Admin\QuotesController;
@@ -33,6 +34,10 @@ Route::middleware(['auth', 'admin'])->group(function () {
 
     Route::get('/answers/index', [AnswersController::class, 'index'])->name('answers.index');
 
+    Route::get('/feedbacks/index', [FeedbackController::class, 'index'])->name('feedbacks.index');
+    Route::get('/feedbacks/data', [FeedbackController::class, 'fetch'])->name('feedbacks.fetch');
+    Route::delete('/feedbacks/{feedback}', [FeedbackController::class, 'destroy'])->name('feedbacks.destroy');
+
     Route::get('/questions/index', [QuestionsController::class, 'index'])->name('questions.index');
     Route::get('/questions/create', [QuestionsController::class, 'create'])->name('questions.create');
     Route::get('/questions/data', [QuestionsController::class, 'fetch'])->name('questions.fetch');
@@ -40,6 +45,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/questions/{question}/edit', [QuestionsController::class, 'edit'])->name('questions.edit');
     Route::post('/questions/{question}/update', [QuestionsController::class, 'update'])->name('questions.update');
     Route::post('/questions/{question}/toggle-default', [QuestionsController::class, 'toggleDefault'])->name('questions.toggle-default');
+    Route::post('/questions/reorder', [QuestionsController::class, 'reorder'])->name('questions.reorder');
     Route::delete('/questions/{question}', [QuestionsController::class, 'destroy'])->name('questions.destroy');
 
     Route::get('/quotes/index', [QuotesController::class, 'index'])->name('quotes.index');

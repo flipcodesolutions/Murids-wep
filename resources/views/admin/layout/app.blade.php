@@ -73,6 +73,10 @@
                     <i class="bi bi-chat-square-text"></i> Reports
                 </a>
 
+                <a href="{{ route('feedbacks.index') }}" class="nav-link {{ request()->routeIs('feedbacks.*') ? 'active' : '' }}">
+                    <i class="bi bi-chat-dots"></i> Feedbacks
+                </a>
+
                 <div class="nav-label mt-3">Account</div>
 
                 <a href="{{ route('logout') }}" class="nav-link">

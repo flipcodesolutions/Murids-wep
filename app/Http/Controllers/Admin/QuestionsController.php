@@ -17,21 +17,23 @@ class QuestionsController extends Controller
 
     public function create()
     {
-        $religions = Religion::where('status', 1)->orderBy('name')->get();
+        $religions = Religion::orderBy('name')->get();
 
         return view('admin.questions.create', compact('religions'));
     }
 
     public function edit(Question $question)
     {
-        $religions = Religion::where('status', 1)->orderBy('name')->get();
+        $religions = Religion::orderBy('name')->get();
 
         return view('admin.questions.edit', compact('question', 'religions'));
     }
 
     public function fetch(Request $request): JsonResponse
     {
-        $query = Question::with(['religion'])->orderByDesc('id');
+        $query = Question::with(['religion'])
+            ->orderBy('sort_order')
+            ->orderByDesc('id');
 
         if ($request->filled('religion_id')) {
             $query->where('religion_id', $request->religion_id);
@@ -79,11 +81,26 @@ class QuestionsController extends Controller
         $validated['is_default'] = $request->boolean('is_default', false);
         $validated['status'] = $request->boolean('status', true);
 
-        Question::create($validated);
+        $currentDefaultCount = Question::where('religion_id', $validated['religion_id'])
+            ->where('is_default', true)
+            ->where('status', true)
+            ->count();
+
+        if ($currentDefaultCount < 8 && !$validated['is_default']) {
+            return response()->json([
+                'message' => "This religion has {$currentDefaultCount}/8 default questions. Please keep Default as Yes until 8 default questions are added.",
+            ], 422);
+        }
+
+        $question = Question::create($validated);
+        $activated = $this->autoActivateReligionIfReady($question->religion_id);
 
         return response()->json([
             'success' => true,
-            'message' => 'Question created successfully.',
+            'religion_activated' => $activated,
+            'message' => $activated
+                ? 'Question created and Religion activated (8 default questions reached).'
+                : 'Question created successfully.',
         ]);
     }
 
@@ -113,6 +130,17 @@ class QuestionsController extends Controller
         $validated['is_default'] = $request->boolean('is_default', false);
         $validated['status'] = $request->boolean('status', true);
 
+        $currentDefaultCount = Question::where('religion_id', $validated['religion_id'])
+            ->where('is_default', true)
+            ->where('status', true)
+            ->count();
+
+        if ($currentDefaultCount < 8 && !$validated['is_default']) {
+            return response()->json([
+                'message' => "This religion has {$currentDefaultCount}/8 default questions. Please keep Default as Yes until 8 default questions are added.",
+            ], 422);
+        }
+
         $question->update($validated);
 
         return response()->json([
@@ -127,23 +155,92 @@ class QuestionsController extends Controller
             ? $request->boolean('is_default')
             : !$question->is_default;
 
+        if (!$isDefault && $question->is_default) {
+            $defaultCount = Question::where('religion_id', $question->religion_id)
+                ->where('is_default', true)
+                ->where('status', true)
+                ->count();
+
+            if ($defaultCount <= 8) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot turn off Default. Each religion must have at least 8 default Reminder Messages.',
+                ], 422);
+            }
+        }
+
         $question->update(['is_default' => $isDefault]);
+        $activated = $isDefault ? $this->autoActivateReligionIfReady($question->religion_id) : false;
 
         return response()->json([
             'success' => true,
             'is_default' => $question->is_default,
-            'message' => 'Default status updated successfully.',
+            'religion_activated' => $activated,
+            'message' => $activated
+                ? 'Default updated and Religion is now Active (8 default questions reached)!'
+                : 'Default status updated successfully.',
         ]);
+    }
+
+    public function reorder(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'order' => 'required|array',
+            'order.*' => 'required|integer|exists:questions,id',
+        ]);
+
+        foreach (array_values($validated['order']) as $index => $id) {
+            Question::where('id', $id)->update(['sort_order' => $index + 1]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Order updated successfully.',
+        ]);
+    }
+
+    private function autoActivateReligionIfReady(int $religionId): bool
+    {
+        $religion = Religion::find($religionId);
+        if (!$religion || $religion->status) {
+            return false;
+        }
+
+        $defaultCount = Question::where('religion_id', $religionId)
+            ->where('is_default', true)
+            ->where('status', true)
+            ->count();
+
+        if ($defaultCount >= 8) {
+            $religion->update(['status' => true]);
+            return true;
+        }
+
+        return false;
     }
 
     public function destroy(Question $question): JsonResponse
     {
+        $religionId = $question->religion_id;
         $this->deleteImage($question->image);
         $question->delete();
 
+        $defaultCount = Question::where('religion_id', $religionId)
+            ->where('is_default', true)
+            ->where('status', true)
+            ->count();
+
+        $deactivated = false;
+        if ($defaultCount < 8) {
+            Religion::where('id', $religionId)->update(['status' => false]);
+            $deactivated = true;
+        }
+
         return response()->json([
             'success' => true,
-            'message' => 'Question deleted successfully.',
+            'message' => $deactivated
+                ? 'Question deleted and Religion marked Inactive (fewer than 8 default questions remaining).'
+                : 'Question deleted successfully.',
         ]);
     }
 

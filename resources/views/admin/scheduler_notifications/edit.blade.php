@@ -41,8 +41,8 @@
 
                         <div class="col-md-4">
                             <label for="religion_id" class="form-label-custom">Religion <span class="text-danger">*</span></label>
-                            <select class="form-select form-control-custom" id="religion_id" name="religion_id">
-                                <option value="">All Religions</option>
+                            <select class="form-select form-control-custom" id="religion_id" name="religion_id" required>
+                                <option value="">Select Religion</option>
                                 @foreach ($religions as $religion)
                                     <option value="{{ $religion->id }}" {{ $schedulerNotification->religion_id == $religion->id ? 'selected' : '' }}>
                                         {{ $religion->name }}

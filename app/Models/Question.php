@@ -14,6 +14,7 @@ class Question extends Model
         'question',
         'image',
         'is_default',
+        'sort_order',
         'status',
     ];
 

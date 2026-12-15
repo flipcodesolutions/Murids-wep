@@ -63,7 +63,8 @@ class ReligionController extends Controller
             $validated['image'] = 'religions/' . $filename;
         }
 
-        $validated['status'] = $request->boolean('status', true);
+        // New religion cannot be active until it has at least 8 default Reminder Messages
+        $validated['status'] = false;
 
         $religion = Religion::create($validated);
 
@@ -97,7 +98,21 @@ class ReligionController extends Controller
             $validated['image'] = 'religions/' . $filename;
         }
 
-        $validated['status'] = $request->boolean('status', true);
+        $wantsActive = $request->boolean('status', true);
+        if ($wantsActive) {
+            $defaultCount = \App\Models\Question::where('religion_id', $religion->id)
+                ->where('is_default', true)
+                ->where('status', true)
+                ->count();
+
+            if ($defaultCount < 8) {
+                return response()->json([
+                    'message' => "This religion needs at least 8 active default Reminder Messages before it can be activated (currently {$defaultCount}/8).",
+                ], 422);
+            }
+        }
+
+        $validated['status'] = $wantsActive;
 
         $religion->update($validated);
 

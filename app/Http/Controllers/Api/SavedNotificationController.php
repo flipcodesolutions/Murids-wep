@@ -8,9 +8,17 @@ use App\Models\Question;
 use App\Models\SavedNotification;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
 class SavedNotificationController extends Controller
 {
+    #[OA\Get(
+        path: "/api/saved-notifications",
+        summary: "Get user's saved notifications",
+        tags: ["Saved Notifications"],
+        security: [["bearerAuth" => []]],
+        responses: [new OA\Response(response: 200, description: "Saved notifications retrieved")]
+    )]
     public function index(Request $request): JsonResponse
     {
         $saved = SavedNotification::where('user_id', $request->user()->id)
@@ -23,6 +31,24 @@ class SavedNotificationController extends Controller
         ]);
     }
 
+    #[OA\Post(
+        path: "/api/saved-notifications",
+        summary: "Save a notification",
+        tags: ["Saved Notifications"],
+        security: [["bearerAuth" => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "question_id", type: "integer", nullable: true, example: 12),
+                    new OA\Property(property: "notification_id", type: "integer", nullable: true, example: 5),
+                    new OA\Property(property: "title", type: "string", nullable: true, example: "Daily Reminder"),
+                    new OA\Property(property: "body", type: "string", nullable: true, example: "Have you offered your morning prayer today?")
+                ]
+            )
+        ),
+        responses: [new OA\Response(response: 201, description: "Notification saved successfully")]
+    )]
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -81,6 +107,17 @@ class SavedNotificationController extends Controller
         ], 201);
     }
 
+    #[OA\Delete(
+        path: "/api/saved-notifications/{id}",
+        summary: "Unsave a notification",
+        tags: ["Saved Notifications"],
+        security: [["bearerAuth" => []]],
+        parameters: [new OA\Parameter(name: "id", in: "path", required: true, schema: new OA\Schema(type: "integer"))],
+        responses: [
+            new OA\Response(response: 200, description: "Notification unsaved successfully"),
+            new OA\Response(response: 404, description: "Not found")
+        ]
+    )]
     public function destroy(Request $request, int $id): JsonResponse
     {
         $saved = SavedNotification::where('user_id', $request->user()->id)

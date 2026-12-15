@@ -50,13 +50,6 @@ class QuoteController extends Controller
             ->orderByDesc('id')
             ->first();
 
-        if (!$todayQuote) {
-            $todayQuote = Quote::with('religion:id,name')
-                ->where('religion_id', $religionId)
-                ->orderByDesc('id')
-                ->first();
-        }
-
         $quotes = Quote::with('religion:id,name')
             ->where('religion_id', $religionId)
             ->orderByDesc('id')
@@ -64,8 +57,7 @@ class QuoteController extends Controller
 
         $todayFocus = TodayFocus::whereDate('focus_date', $today)
             ->orderByDesc('id')
-            ->first()
-            ?? TodayFocus::orderByDesc('id')->first();
+            ->first();
 
         $nextReflection = $this->getNextReflection($user, $religionId, $today);
 
@@ -138,7 +130,8 @@ class QuoteController extends Controller
             ? $schedule->questions->values()
             : Question::where('religion_id', $religionId)
                 ->where('status', true)
-                ->orderByDesc('is_default')
+                ->where('is_default', true)
+                ->orderBy('sort_order')
                 ->orderBy('id')
                 ->limit(8)
                 ->get()

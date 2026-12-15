@@ -33,8 +33,8 @@
                         <div class="col-md-6">
                             <label for="is_default" class="form-label-custom">Default</label>
                             <select class="form-select form-control-custom" id="is_default" name="is_default">
-                                <option value="0" selected>No</option>
-                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                                <option value="1" selected>Yes</option>
                             </select>
                         </div>
 

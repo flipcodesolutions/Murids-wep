@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\FeedbackController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\OnboardingStepController;
 use App\Http\Controllers\Api\ProgressController;
@@ -30,6 +31,7 @@ Route::middleware(ApiTokenAuth::class)->group(function () {
     Route::get('/saved-notifications', [SavedNotificationController::class, 'index']);
     Route::post('/saved-notifications', [SavedNotificationController::class, 'store']);
     Route::delete('/saved-notifications/{id}', [SavedNotificationController::class, 'destroy']);
+    Route::post('/feedback', [FeedbackController::class, 'store']);
     Route::get('/progress/today', [ProgressController::class, 'today']);
     Route::post('/progress/app-open', [ProgressController::class, 'appOpen']);
     Route::post('/progress/reminder-open', [ProgressController::class, 'reminderOpen']);

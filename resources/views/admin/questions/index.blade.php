@@ -19,7 +19,6 @@
                     <div class="col-md-4">
                         <label for="religionFilter" class="form-label">Religion</label>
                         <select id="religionFilter" class="form-select form-select-md">
-                            <option value="">All Religions</option>
                         </select>
                     </div>
 
@@ -48,7 +47,7 @@
                     <table class="table table-custom table-stack-mobile mb-0" id="dataTable">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th style="width: 36px;"></th>
                                 <th>Image</th>
                                 <th>Religion</th>
                                 <th>Default</th>
@@ -82,6 +81,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const fetchUrl = @json(route('questions.fetch'));
+            const reorderUrl = @json(route('questions.reorder'));
             const destroyUrl = @json(url('/questions'));
             const editUrl = @json(url('/questions'));
             const religionsUrl = @json(route('religions.fetch'));
@@ -161,8 +161,8 @@
                 .then(res => res.json())
                 .then(result => {
                     const religions = result.data || [];
-                    religionFilter.innerHTML = '<option value="">All Religions</option>' +
-                        religions.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+                    religionFilter.innerHTML = religions.map(r => `<option value="${r.id}">${escapeHtml(r.name)}</option>`).join('');
+                    loadQuestions(1);
                 })
                 .catch(err => console.error(err));
             }
@@ -191,8 +191,10 @@
                 }
 
                 tableBody.innerHTML = questions.map((item, index) => `
-                    <tr data-id="${item.id}">
-                        <td>${((page - 1) * perPage) + index + 1}</td>
+                    <tr data-id="${item.id}" draggable="true">
+                        <td class="text-muted" style="cursor: grab;" title="Drag to reorder">
+                            <i class="bi bi-three-dots-vertical"></i>
+                        </td>
                         <td>
                             ${item.image
                                 ? `<img src="${imagesBaseUrl}/${escapeHtml(item.image.replace(/^\/+/, ''))}" alt="Question" width="40" height="40" style="object-fit:cover; border-radius:6px;" onerror="this.onerror=null;this.src='${noImageUrl}'">`
@@ -352,8 +354,47 @@
             if (defaultFilter) defaultFilter.addEventListener('change', () => loadQuestions(1));
             if (statusFilter) statusFilter.addEventListener('change', () => loadQuestions(1));
 
+            // Drag-and-drop row reordering
+            let draggedRow = null;
+            tableBody.addEventListener('dragstart', function(e) {
+                draggedRow = e.target.closest('tr[data-id]');
+                if (draggedRow) draggedRow.style.opacity = '0.5';
+            });
+            tableBody.addEventListener('dragend', function() {
+                if (draggedRow) draggedRow.style.opacity = '1';
+                draggedRow = null;
+            });
+            tableBody.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                const target = e.target.closest('tr[data-id]');
+                if (!target || !draggedRow || target === draggedRow) return;
+                const rect = target.getBoundingClientRect();
+                const next = (e.clientY - rect.top) / (rect.bottom - rect.top) > 0.5;
+                tableBody.insertBefore(draggedRow, next ? target.nextSibling : target);
+            });
+            tableBody.addEventListener('drop', function(e) {
+                e.preventDefault();
+                const order = Array.from(tableBody.querySelectorAll('tr[data-id]')).map(r => parseInt(r.dataset.id, 10));
+                if (!order.length) return;
+
+                fetch(reorderUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': getCsrfToken(),
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        body: JSON.stringify({ order }),
+                    })
+                    .then(res => res.json())
+                    .then(res => {
+                        if (res.success) showToast(res.message || 'Order updated successfully.', 'success');
+                    })
+                    .catch(() => showToast('Failed to save order.', 'error'));
+            });
+
             populateReligionsFilter();
-            loadQuestions(1);
         });
     </script>
 @endpush

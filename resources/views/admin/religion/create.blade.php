@@ -64,7 +64,7 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const storeUrl = @json(route('religions.store'));
-            const indexUrl = @json(route('religions.index'));
+            const questionsCreateUrl = @json(route('questions.create'));
             const form = document.getElementById('religionForm');
             const submitBtn = document.getElementById('submitBtn');
 
@@ -118,10 +118,15 @@
                         return data;
                     }))
                     .then(result => {
-                        showToast(result.message || 'Religion created successfully.', 'success');
-                        setTimeout(() => {
-                            window.location.href = indexUrl;
-                        }, 1500);
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Religion Created (Inactive)',
+                            text: 'This religion will remain Inactive until you add at least 8 default Reminder Messages for it.',
+                            confirmButtonText: 'OK, Add Reminder Messages',
+                            allowOutsideClick: false,
+                        }).then(() => {
+                            window.location.href = questionsCreateUrl;
+                        });
                     })
                     .catch(error => {
                         let message = 'Failed to save religion.';

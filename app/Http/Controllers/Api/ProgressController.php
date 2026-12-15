@@ -10,6 +10,7 @@ use App\Services\DailyProgressService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 
 class ProgressController extends Controller
 {
@@ -17,6 +18,21 @@ class ProgressController extends Controller
     {
     }
 
+    #[OA\Post(
+        path: "/api/user/device-info",
+        summary: "Update user FCM device token and timezone",
+        tags: ["Progress"],
+        security: [["bearerAuth" => []]],
+        requestBody: new OA\RequestBody(
+            content: new OA\JsonContent(
+                properties: [
+                    new OA\Property(property: "device_token", type: "string", nullable: true, example: "fcm_token_here"),
+                    new OA\Property(property: "timezone", type: "string", nullable: true, example: "Asia/Kolkata")
+                ]
+            )
+        ),
+        responses: [new OA\Response(response: 200, description: "Device info updated")]
+    )]
     public function updateDeviceInfo(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -46,6 +62,14 @@ class ProgressController extends Controller
         ]);
     }
 
+    #[OA\Get(
+        path: "/api/history",
+        summary: "Get sent notifications history for a date",
+        tags: ["Progress"],
+        security: [["bearerAuth" => []]],
+        parameters: [new OA\Parameter(name: "date", in: "query", required: false, schema: new OA\Schema(type: "string", example: "2026-12-15"))],
+        responses: [new OA\Response(response: 200, description: "History retrieved")]
+    )]
     public function history(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -122,6 +146,13 @@ class ProgressController extends Controller
         ]);
     }
 
+    #[OA\Get(
+        path: "/api/progress/today",
+        summary: "Get today's progress summary",
+        tags: ["Progress"],
+        security: [["bearerAuth" => []]],
+        responses: [new OA\Response(response: 200, description: "Today's progress retrieved")]
+    )]
     public function today(Request $request): JsonResponse
     {
         return response()->json([
@@ -130,6 +161,13 @@ class ProgressController extends Controller
         ]);
     }
 
+    #[OA\Post(
+        path: "/api/progress/app-open",
+        summary: "Record app opening (updates daily progress & level)",
+        tags: ["Progress"],
+        security: [["bearerAuth" => []]],
+        responses: [new OA\Response(response: 200, description: "App opening recorded")]
+    )]
     public function appOpen(Request $request): JsonResponse
     {
         return response()->json([
@@ -139,6 +177,20 @@ class ProgressController extends Controller
         ]);
     }
 
+    #[OA\Post(
+        path: "/api/progress/reminder-open",
+        summary: "Record reminder notification open",
+        tags: ["Progress"],
+        security: [["bearerAuth" => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ["question_id"],
+                properties: [new OA\Property(property: "question_id", type: "integer", example: 12)]
+            )
+        ),
+        responses: [new OA\Response(response: 200, description: "Reminder open recorded")]
+    )]
     public function reminderOpen(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -152,6 +204,23 @@ class ProgressController extends Controller
         ]);
     }
 
+    #[OA\Post(
+        path: "/api/progress/reminder-respond",
+        summary: "Record Yes/No response to a reminder",
+        tags: ["Progress"],
+        security: [["bearerAuth" => []]],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ["question_id"],
+                properties: [
+                    new OA\Property(property: "question_id", type: "integer", example: 12),
+                    new OA\Property(property: "answer", type: "boolean", nullable: true, example: true)
+                ]
+            )
+        ),
+        responses: [new OA\Response(response: 200, description: "Reminder response recorded")]
+    )]
     public function reminderRespond(Request $request): JsonResponse
     {
         $validated = $request->validate([
