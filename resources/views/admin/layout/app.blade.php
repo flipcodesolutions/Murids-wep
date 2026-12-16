@@ -79,6 +79,10 @@
 
                 <div class="nav-label mt-3">Account</div>
 
+                <a href="{{ route('password.change') }}" class="nav-link {{ request()->routeIs('password.*') ? 'active' : '' }}">
+                    <i class="bi bi-key"></i> Change Password
+                </a>
+
                 <a href="{{ route('logout') }}" class="nav-link">
                     <i class="bi bi-box-arrow-left"></i> Logout
                 </a>

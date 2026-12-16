@@ -22,6 +22,8 @@ Route::get('/sample', function () {
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [AuthController::class, 'index'])->name('dashboard');
+    Route::get('/change-password', [AuthController::class, 'changePassword'])->name('password.change');
+    Route::post('/change-password', [AuthController::class, 'updatePassword'])->name('password.update');
     Route::get('/religions/index', [ReligionController::class, 'index'])->name('religions.index');
     Route::get('/religions/create', [ReligionController::class, 'create'])->name('religions.create');
     Route::get('/religions/data', [ReligionController::class, 'fetch'])->name('religions.fetch');
