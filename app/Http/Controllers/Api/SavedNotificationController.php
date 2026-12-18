@@ -37,6 +37,7 @@ class SavedNotificationController extends Controller
                 } catch (\Throwable) {
                     $local = $item->created_at;
                 }
+                $arr['created_at'] = $local?->format('Y-m-d H:i:s');
                 $arr['saved_at'] = $local?->format('Y-m-d H:i:s');
                 $arr['saved_time'] = $local?->format('H:i');
                 return $arr;
