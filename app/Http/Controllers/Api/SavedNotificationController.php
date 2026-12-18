@@ -21,9 +21,26 @@ class SavedNotificationController extends Controller
     )]
     public function index(Request $request): JsonResponse
     {
-        $saved = SavedNotification::where('user_id', $request->user()->id)
+        $user = $request->user();
+        $timezone = $user->profile?->timezone ?: config('app.timezone', 'UTC');
+        if (strtoupper(trim($timezone)) === 'IST') {
+            $timezone = 'Asia/Kolkata';
+        }
+
+        $saved = SavedNotification::where('user_id', $user->id)
             ->orderByDesc('id')
-            ->get();
+            ->get()
+            ->map(function ($item) use ($timezone) {
+                $arr = $item->toArray();
+                try {
+                    $local = $item->created_at?->copy()->timezone($timezone);
+                } catch (\Throwable) {
+                    $local = $item->created_at;
+                }
+                $arr['saved_at'] = $local?->format('Y-m-d H:i:s');
+                $arr['saved_time'] = $local?->format('H:i');
+                return $arr;
+            });
 
         return response()->json([
             'success' => true,
